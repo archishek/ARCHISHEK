@@ -1,0 +1,864 @@
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Abhishek Archive - Architecture Portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Outfit:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+    --glass-bg: rgba(255, 255, 255, 0.03);
+    --glass-border: rgba(255, 255, 255, 0.08);
+    --glass-highlight: rgba(255, 255, 255, 0.2);
+    --neon-accent: #d4af37;
+    --bg-dark: #050508;
+    --text-main: rgba(255, 255, 255, 0.9);
+    --text-muted: rgba(255, 255, 255, 0.6);
+}
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+html {
+    scroll-behavior: smooth;
+}
+body {
+    background: var(--bg-dark);
+    font-family: 'Outfit', sans-serif;
+    color: var(--text-main);
+    cursor: none !important;
+    overflow-x: hidden; 
+    overflow-y: auto;   
+}
+
+/* --- CUSTOM 3D GOLDEN CURSOR --- */
+#custom-cursor {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #fffdeb 0%, #f9e076 20%, #d4af37 60%, #8a6d1c 100%);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6), inset 0 -2px 6px rgba(0, 0, 0, 0.4), 0 0 15px rgba(212, 175, 55, 0.4);
+    pointer-events: none;
+    z-index: 99999;
+    transform: translate(-50%, -50%);
+    transition: width 0.15s ease, height 0.15s ease, box-shadow 0.15s ease;
+}
+body:active #custom-cursor {
+    width: 18px;
+    height: 18px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.8), inset 0 -2px 6px rgba(0, 0, 0, 0.6), 0 0 25px rgba(255, 223, 0, 0.8);
+}
+
+/* --- HERO SECTION (3D Canvas Area) --- */
+.hero-section {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+}
+canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: none !important;
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 1;
+    touch-action: pan-y; /* Allows natural vertical scrolling on mobile */
+}
+
+#main-title {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-family: 'Cinzel', serif;
+    font-size: clamp(2rem, 5vw, 6rem);
+    font-weight: 400;
+    letter-spacing: 0.25em;
+    color: rgba(255, 248, 220, 0.95);
+    text-shadow: 0 4px 20px rgba(0, 0, 0, 0.8), 0 0 30px rgba(212, 175, 55, 0.5), 0 0 60px rgba(255, 223, 0, 0.2);
+    z-index: 5;
+    pointer-events: none;
+    white-space: nowrap;
+    text-align: center;
+}
+
+/* Scroll Indicator */
+.scroll-indicator {
+    position: absolute;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    opacity: 0.7;
+    animation: bounce 2s infinite;
+    cursor: none;
+    transition: opacity 0.3s ease;
+}
+.scroll-indicator:hover {
+    opacity: 1;
+}
+.scroll-indicator span {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+    color: var(--neon-accent);
+}
+.scroll-indicator .line {
+    width: 1px;
+    height: 40px;
+    background: linear-gradient(to bottom, var(--neon-accent), transparent);
+}
+@keyframes bounce {
+    0%, 20%, 50%, 80%, 100% { transform: translateY(0) translateX(-50%); }
+    40% { transform: translateY(-10px) translateX(-50%); }
+    60% { transform: translateY(-5px) translateX(-50%); }
+}
+
+/* UI Elements */
+.glass-panel {
+    backdrop-filter: blur(24px) saturate(120%);
+    -webkit-backdrop-filter: blur(24px) saturate(120%);
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.01) 100%);
+    border: 1px solid var(--glass-border);
+    border-top: 1px solid var(--glass-highlight);
+    border-left: 1px solid var(--glass-highlight);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4), inset 0 0 20px rgba(255, 255, 255, 0.02);
+    border-radius: 24px;
+    color: var(--text-main);
+    transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+    position: absolute;
+    z-index: 10;
+    overflow: hidden;
+}
+.glass-panel:hover {
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 100%);
+    border-color: rgba(212, 175, 55, 0.3);
+}
+#instructions-container { top: 32px; left: 32px; width: 280px; padding: 24px; user-select: none; }
+#instruction-title {
+    font-family: 'Cinzel', serif; font-weight: 600; font-size: 18px; margin-bottom: 8px; letter-spacing: 0.05em;
+    background: linear-gradient(135deg, #fff 30%, #d4af37 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.instruction-text { font-size: 14px; line-height: 1.5; color: var(--text-muted); font-weight: 300; }
+#theme-selector { top: 32px; right: 32px; padding: 24px; display: flex; flex-direction: column; gap: 16px; width: 220px; user-select: none; }
+#theme-selector-title { font-size: 12px; text-transform: uppercase; letter-spacing: 2px; color: var(--text-muted); font-weight: 600; margin-bottom: 4px; }
+.theme-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; justify-items: center; }
+.theme-button { width: 44px; height: 44px; border-radius: 50%; border: none; cursor: none !important; position: relative; transition: all 0.4s ease; }
+#theme-1 { background: radial-gradient(circle at 30% 30%, #f9e076, #b8860b); }
+#theme-2 { background: radial-gradient(circle at 30% 30%, #e2e2e2, #5a5a5a); }
+#theme-3 { background: radial-gradient(circle at 30% 30%, #a8c19c, #2f4f4f); }
+.theme-button::after { content: ''; position: absolute; top: -4px; left: -4px; right: -4px; bottom: -4px; border-radius: 50%; border: 2px solid rgba(212,175,55,0.8); opacity: 0; transform: scale(1.1); transition: all 0.3s ease; }
+.theme-button.active::after { opacity: 1; transform: scale(1); border-color: #d4af37; }
+#density-controls { display: flex; flex-direction: column; gap: 12px; margin-top: 8px; }
+.density-label { display: flex; justify-content: space-between; font-size: 13px; color: var(--text-muted); font-weight: 300; }
+#density-value { color: #d4af37; font-weight: 500; }
+.density-slider { -webkit-appearance: none; width: 100%; height: 6px; background: rgba(255,255,255,0.1); border-radius: 10px; cursor: none !important; }
+.density-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%; background: #d4af37; transition: all 0.2s ease; margin-top: -6px; position: relative; z-index: 2; cursor: none !important; }
+.density-slider::-webkit-slider-runnable-track { width: 100%; height: 6px; background: linear-gradient(90deg, rgba(212,175,55,0.5) var(--val, 100%), rgba(255,255,255,0.05) var(--val, 100%)); border-radius: 3px; cursor: none !important; }
+#control-buttons { position: absolute; bottom: 40px; left: 32px; display: flex; flex-direction: column; gap: 12px; z-index: 20; user-select: none; }
+.control-button { backdrop-filter: blur(20px); background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.1); color: var(--text-main); padding: 12px 24px; border-radius: 50px; cursor: none !important; font-family: 'Outfit', sans-serif; font-size: 11px; font-weight: 500; letter-spacing: 1px; text-transform: uppercase; transition: all 0.3s ease; text-align: center; }
+.control-button:hover { background: rgba(212, 175, 55, 0.1); border-color: rgba(212, 175, 55, 0.4); color: #fffdeb; }
+
+/* --- MODAL OVERLAY --- */
+#modal-backdrop { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.8); backdrop-filter: blur(8px); z-index: 1000; opacity: 0; pointer-events: none; transition: opacity 0.4s ease; display: flex; align-items: center; justify-content: center; }
+#modal-backdrop.active { opacity: 1; pointer-events: auto; }
+.monument-modal { width: 90%; max-width: 800px; max-height: 85vh; display: flex; flex-direction: column; transform: translateY(20px) scale(0.95); opacity: 0; transition: all 0.5s ease; cursor: none !important; position: relative; overflow: hidden; border: 1px solid rgba(212, 175, 55, 0.3); }
+#modal-backdrop.active .monument-modal { transform: translateY(0) scale(1); opacity: 1; }
+.modal-image-container { width: 100%; height: 350px; border-bottom: 1px solid var(--glass-border); overflow: hidden; position: relative; }
+.modal-image-container img { width: 100%; height: 100%; object-fit: cover; transition: transform 10s ease; }
+.modal-content { padding: 40px; background: rgba(10, 10, 15, 0.95); }
+.modal-title { font-family: 'Cinzel', serif; font-size: 32px; font-weight: 500; color: #d4af37; margin-bottom: 16px; }
+.modal-desc { font-size: 16px; line-height: 1.6; color: var(--text-muted); font-weight: 300; }
+.close-btn { position: absolute; top: 20px; right: 20px; width: 40px; height: 40px; border-radius: 50%; background: rgba(0,0,0,0.5); border: 1px solid rgba(212,175,55,0.5); color: #d4af37; font-size: 20px; display: flex; align-items: center; justify-content: center; cursor: none !important; transition: all 0.3s ease; z-index: 10; }
+.close-btn:hover { background: #d4af37; color: #000; transform: rotate(90deg); }
+
+/* --- PORTFOLIO CONTENT SECTIONS --- */
+.portfolio-content {
+    position: relative;
+    z-index: 2;
+    background: var(--bg-dark);
+    padding: 100px 5vw;
+    min-height: 100vh;
+}
+.section-header {
+    margin-bottom: 60px;
+    border-bottom: 1px solid rgba(212, 175, 55, 0.2);
+    padding-bottom: 20px;
+}
+.section-title {
+    font-family: 'Cinzel', serif;
+    font-size: 2.5rem;
+    color: #fffdeb;
+    font-weight: 400;
+    letter-spacing: 0.1em;
+}
+.section-subtitle {
+    color: #d4af37;
+    font-weight: 300;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    font-size: 0.9rem;
+    margin-bottom: 10px;
+}
+
+/* Project Grid */
+.project-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+    gap: 40px;
+    margin-bottom: 100px;
+}
+.project-card {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+    overflow: hidden;
+    transition: transform 0.4s ease, border-color 0.4s ease;
+    cursor: none !important;
+}
+.project-card:hover {
+    transform: translateY(-10px);
+    border-color: rgba(212, 175, 55, 0.4);
+}
+.project-img {
+    width: 100%;
+    height: 250px;
+    background: rgba(255, 255, 255, 0.05);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(255,255,255,0.2);
+    font-family: 'Cinzel', serif;
+    font-size: 1.2rem;
+    position: relative;
+    overflow: hidden;
+}
+.project-img::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: linear-gradient(180deg, transparent 50%, rgba(5,5,8,1) 100%);
+}
+.project-info { padding: 30px; }
+.project-title { font-family: 'Cinzel', serif; font-size: 1.5rem; color: #fff; margin-bottom: 12px; }
+.project-desc { color: var(--text-muted); font-size: 0.95rem; line-height: 1.6; font-weight: 300; }
+.project-tags { display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
+.tag { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; padding: 6px 12px; border: 1px solid rgba(212, 175, 55, 0.3); border-radius: 20px; color: #d4af37; }
+
+@media (max-width: 640px) {
+    #instructions-container { top: 16px; left: 16px; right: 16px; width: auto; padding: 16px; }
+    #theme-selector { display: none; }
+    #control-buttons { bottom: 80px; left: 16px; flex-direction: row; flex-wrap: wrap; }
+    #main-title { font-size: 10vw; }
+    .modal-image-container { height: 200px; }
+    .modal-content { padding: 24px; }
+    .modal-title { font-size: 24px; }
+}
+</style>
+
+<div id="custom-cursor"></div>
+
+<!-- HERO SECTION (3D WebGL) -->
+<section class="hero-section" id="home">
+    <h1 id="main-title">ABHISHEK ARCHIVE</h1>
+
+    <div id="instructions-container" class="glass-panel">
+        <div id="instruction-title">Monumental Network</div>
+        <div class="instruction-text">Click on any glowing geometric form to explore the architectural case study. Scroll down for portfolio.</div>
+    </div>
+
+    <!-- Modal Structure -->
+    <div id="modal-backdrop">
+        <div class="glass-panel monument-modal">
+            <button class="close-btn" id="close-modal">&times;</button>
+            <div class="modal-image-container">
+                <img id="modal-img" src="" alt="Monument">
+            </div>
+            <div class="modal-content">
+                <h2 class="modal-title" id="modal-title">Title</h2>
+                <p class="modal-desc" id="modal-desc">Description goes here...</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="theme-selector" class="glass-panel">
+        <div style="flex: 1;">
+            <div id="theme-selector-title">Atmosphere</div>
+            <div class="theme-grid">
+                <button class="theme-button active" id="theme-1" data-theme="0" aria-label="Golden Ratio"></button>
+                <button class="theme-button" id="theme-2" data-theme="1" aria-label="Monochrome Concrete"></button>
+                <button class="theme-button" id="theme-3" data-theme="2" aria-label="Natural Olive"></button>
+            </div>
+        </div>
+        <div id="density-controls" style="flex: 1;">
+            <div class="density-label"><span>Density</span><span id="density-value">100%</span></div>
+            <input type="range" min="30" max="100" value="100" class="density-slider" id="density-slider"
+                aria-label="Network Density" oninput="this.style.setProperty('--val', this.value + '%')">
+        </div>
+    </div>
+    
+    <div id="control-buttons">
+        <button id="change-formation-btn" class="control-button"><span>Morph Network</span></button>
+        <button id="pause-play-btn" class="control-button"><span>Freeze Space</span></button>
+        <button id="reset-camera-btn" class="control-button"><span>Reset View</span></button>
+    </div>
+    
+    <!-- Make the scroll indicator clickable to auto-scroll -->
+    <div class="scroll-indicator" id="scroll-btn">
+        <span>Explore Work</span>
+        <div class="line"></div>
+    </div>
+
+    <canvas id="neural-network-canvas"></canvas>
+</section>
+
+<!-- PORTFOLIO CONTENT SECTION -->
+<section class="portfolio-content" id="portfolio">
+    <div class="section-header">
+        <div class="section-subtitle">Selected Works 2024 - 2026</div>
+        <h2 class="section-title">Architectural Explorations</h2>
+    </div>
+
+    <div class="project-grid">
+        <div class="project-card">
+            <div class="project-img">[ Place Render Here ]</div>
+            <div class="project-info">
+                <h3 class="project-title">Adaptive Reuse Cafe</h3>
+                <p class="project-desc">A spatial intervention in a historic context. The design revolves around a precise 8-sided octagonal column grid with a central vertical circulation element comprising exactly 20 steps. The approach honors regionalism while introducing modern functional flow.</p>
+                <div class="project-tags">
+                    <span class="tag">Adaptive Reuse</span>
+                    <span class="tag">Fort Kochi</span>
+                    <span class="tag">Drafting</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="project-card">
+            <div class="project-img">[ Place Material Diagram Here ]</div>
+            <div class="project-info">
+                <h3 class="project-title">Bamboo Structural Systems</h3>
+                <p class="project-desc">Exploration into sustainable, locally sourced materials. This project details the structural capabilities of 20 cm diameter bamboo, focusing on joinery techniques (like cross-lapped joints) and load-bearing geometries for large-span roofs.</p>
+                <div class="project-tags">
+                    <span class="tag">Sustainable</span>
+                    <span class="tag">Material Study</span>
+                    <span class="tag">Model Making</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="project-card">
+            <div class="project-img">[ Place Interior Render Here ]</div>
+            <div class="project-info">
+                <h3 class="project-title">Minimalist Interventions</h3>
+                <p class="project-desc">An exercise in restraint and material palette. Ultra-realistic interior renders exploring a curated selection of olive greens, creams, and natural woods, emphasizing clean lines and uncluttered, solid geometric forms.</p>
+                <div class="project-tags">
+                    <span class="tag">Interior Rendering</span>
+                    <span class="tag">Minimalism</span>
+                    <span class="tag">Visualization</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="section-header">
+        <div class="section-subtitle">Academic Process</div>
+        <h2 class="section-title">Jury Presentations & Drafting</h2>
+    </div>
+
+    <div class="project-grid" style="grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));">
+        <div class="project-card">
+            <div class="project-info" style="padding: 40px;">
+                <h3 class="project-title">Case Study & Anthropometry Sheets</h3>
+                <p class="project-desc">Documentation of spatial requirements and human scale interaction. The aesthetic relies on strict geometric clarity, utilizing clean lines and dark brown ink while avoiding unnecessary text or exaggerated annotations. Emphasis is placed on clear user-flow diagrams mapping precise activity patterns without visual clutter.</p>
+                <br>
+                <p class="project-desc" style="color: #d4af37;"><em>[ Insert multi-sheet layout gallery here ]</em></p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script type="importmap">
+{
+    "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.162.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.162.0/examples/jsm/"
+    }
+}
+</script>
+<script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+    import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+    import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+    import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+    // Global Cursor Logic (Works across the whole scrollable page)
+    const cursor = document.getElementById('custom-cursor');
+    document.addEventListener('mousemove', (e) => {
+        cursor.style.left = e.clientX + 'px';
+        cursor.style.top = e.clientY + 'px';
+    });
+    document.addEventListener('mouseleave', () => cursor.style.opacity = '0');
+    document.addEventListener('mouseenter', () => cursor.style.opacity = '1');
+
+    // Smooth Scroll Event
+    document.getElementById('scroll-btn').addEventListener('click', () => {
+        document.getElementById('portfolio').scrollIntoView({ behavior: 'smooth' });
+    });
+
+    const monumentData = {
+        0: { title: "The Taj Mahal Dome", desc: "A masterpiece of Mughal architecture, the central dome represents the vault of heaven. Its complex double-dome structure allows for perfect interior acoustics while maintaining an imposing exterior scale.", img: "https://images.unsplash.com/photo-1564507592227-d649f4c32148?auto=format&fit=crop&q=80&w=1200" },
+        1: { title: "Burj Khalifa Spire", desc: "The pinnacle of modern structural engineering. The octagonal core and spiraling setbacks not only provide visual rhythm but deliberately confuse the wind, preventing dangerous vortex shedding at extreme altitudes.", img: "https://images.unsplash.com/photo-1582672060624-cbab9401395c?auto=format&fit=crop&q=80&w=1200" },
+        2: { title: "Pyramids of Giza", desc: "The purest expression of geometric stability. Built over 4,500 years ago, their massive limestone blocks perfectly align with the cardinal directions, merging structural longevity with profound astronomical intent.", img: "https://images.unsplash.com/photo-1539650116574-8efeb43e2750?auto=format&fit=crop&q=80&w=1200" },
+        3: { title: "Modernist Pavilion", desc: "Embracing 'form follows function', the modernist block strips away ornamentation to reveal the pure spatial qualities of the structure. It relies entirely on the interplay of solid and void, light and shadow.", img: "https://images.unsplash.com/photo-1600607688969-a5bfcd646154?auto=format&fit=crop&q=80&w=1200" }
+    };
+
+    const config = { paused: false, activePaletteIndex: 0, currentFormation: 0, numFormations: 3, densityFactor: 1 };
+    const colorPalettes = [
+        [ new THREE.Color(0xFFDF00), new THREE.Color(0xD4AF37), new THREE.Color(0xF9E076), new THREE.Color(0xFFE5B4), new THREE.Color(0xDAA520) ],
+        [ new THREE.Color(0xffffff), new THREE.Color(0xcccccc), new THREE.Color(0x999999), new THREE.Color(0x666666), new THREE.Color(0x444444) ],
+        [ new THREE.Color(0x8A9A5B), new THREE.Color(0x556B2F), new THREE.Color(0xE8E4C9), new THREE.Color(0xA3B18A), new THREE.Color(0x344E41) ]
+    ];
+
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x000000, 0.002);
+    
+    // Use container dimensions for camera
+    const canvasContainer = document.getElementById('home');
+    const camera = new THREE.PerspectiveCamera(65, window.innerWidth / window.innerHeight, 0.1, 1000);
+    camera.position.set(0, 8, 28);
+    
+    const renderer = new THREE.WebGLRenderer({
+        canvas: document.getElementById('neural-network-canvas'),
+        antialias: true,
+        powerPreference: "high-performance"
+    });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setClearColor(0x000000);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+    const monumentGeometries = [
+        new THREE.SphereGeometry(1.2, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2),
+        new THREE.ConeGeometry(0.25, 4.0, 8),
+        new THREE.ConeGeometry(1.2, 1.6, 4),
+        new THREE.BoxGeometry(0.8, 1.8, 0.8)
+    ];
+    
+    function createStarfield() {
+        const count = 8000; const positions = []; const colors = []; const sizes = [];
+        for (let i = 0; i < count; i++) {
+            const r = THREE.MathUtils.randFloat(50, 150);
+            const phi = Math.acos(THREE.MathUtils.randFloatSpread(2));
+            const theta = THREE.MathUtils.randFloat(0, Math.PI * 2);
+            positions.push(r * Math.sin(phi) * Math.cos(theta), r * Math.sin(phi) * Math.sin(theta), r * Math.cos(phi));
+            const colorChoice = Math.random();
+            if (colorChoice < 0.7) colors.push(1, 1, 0.95);
+            else if (colorChoice < 0.85) colors.push(1, 0.9, 0.7);
+            else colors.push(0.9, 0.8, 0.6);
+            sizes.push(THREE.MathUtils.randFloat(0.1, 0.3));
+        }
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+        geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+        geo.setAttribute('size', new THREE.Float32BufferAttribute(sizes, 1));
+        const mat = new THREE.ShaderMaterial({
+            uniforms: { uTime: { value: 0 } },
+            vertexShader: `attribute float size; attribute vec3 color; varying vec3 vColor; uniform float uTime; void main() { vColor = color; vec4 mvPosition = modelViewMatrix * vec4(position, 1.0); float twinkle = sin(uTime * 2.0 + position.x * 100.0) * 0.3 + 0.7; gl_PointSize = size * twinkle * (300.0 / -mvPosition.z); gl_Position = projectionMatrix * mvPosition; }`,
+            fragmentShader: `varying vec3 vColor; void main() { vec2 center = gl_PointCoord - 0.5; float dist = length(center); if (dist > 0.5) discard; gl_FragColor = vec4(vColor, (1.0 - smoothstep(0.0, 0.5, dist)) * 0.8); }`,
+            transparent: true, depthWrite: false, blending: THREE.AdditiveBlending
+        });
+        return new THREE.Points(geo, mat);
+    }
+    const starField = createStarfield(); scene.add(starField);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true; controls.dampingFactor = 0.05;
+    controls.autoRotate = true; controls.autoRotateSpeed = 0.2; controls.enablePan = false;
+    controls.enableZoom = false; // Important: Prevents wheel hijacking so user can scroll down page
+
+    const composer = new EffectComposer(renderer);
+    composer.addPass(new RenderPass(scene, camera));
+    const bloomPass = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 1.8, 0.6, 0.7);
+    composer.addPass(bloomPass); composer.addPass(new OutputPass());
+
+    const pulseUniforms = {
+        uTime: { value: 0.0 },
+        uPulsePositions: { value: [new THREE.Vector3(1e3,1e3,1e3), new THREE.Vector3(1e3,1e3,1e3), new THREE.Vector3(1e3,1e3,1e3)]},
+        uPulseTimes: { value: [-1e3, -1e3, -1e3] },
+        uPulseColors: { value: [new THREE.Color(1,1,1), new THREE.Color(1,1,1), new THREE.Color(1,1,1)]},
+        uPulseSpeed: { value: 18.0 }
+    };
+
+    const noiseFunctions = `vec3 mod289(vec3 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; } vec4 mod289(vec4 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; } vec4 permute(vec4 x) { return mod289(((x * 34.0) + 1.0) * x); } float snoise(vec3 v) { const vec2 C = vec2(1.0/6.0, 1.0/3.0); const vec4 D = vec4(0.0, 0.5, 1.0, 2.0); vec3 i = floor(v + dot(v, C.yyy)); vec3 x0 = v - i + dot(i, C.xxx); vec3 g = step(x0.yzx, x0.xyz); vec3 l = 1.0 - g; vec3 i1 = min(g.xyz, l.zxy); vec3 i2 = max(g.xyz, l.zxy); vec3 x1 = x0 - i1 + C.xxx; vec3 x2 = x0 - i2 + C.yyy; vec3 x3 = x0 - D.yyy; i = mod289(i); vec4 p = permute(permute(permute(i.z + vec4(0.0, i1.z, i2.z, 1.0)) + i.y + vec4(0.0, i1.y, i2.y, 1.0)) + i.x + vec4(0.0, i1.x, i2.x, 1.0)); float n_ = 0.142857142857; vec3 ns = n_ * D.wyz - D.xzx; vec4 j = p - 49.0 * floor(p * ns.z * ns.z); vec4 x_ = floor(j * ns.z); vec4 y_ = floor(j - 7.0 * x_); vec4 x = x_ * ns.x + ns.yyyy; vec4 y = y_ * ns.x + ns.yyyy; vec4 h = 1.0 - abs(x) - abs(y); vec4 b0 = vec4(x.xy, y.xy); vec4 b1 = vec4(x.zw, y.zw); vec4 s0 = floor(b0) * 2.0 + 1.0; vec4 s1 = floor(b1) * 2.0 + 1.0; vec4 sh = -step(h, vec4(0.0)); vec4 a0 = b0.xzyw + s0.xzyw * sh.xxyy; vec4 a1 = b1.xzyw + s1.xzyw * sh.zzww; vec3 p0 = vec3(a0.xy, h.x); vec3 p1 = vec3(a0.zw, h.y); vec3 p2 = vec3(a1.xy, h.z); vec3 p3 = vec3(a1.zw, h.w); vec4 norm = 1.79284291400159 - 0.85373472095314 * vec4(dot(p0,p0), dot(p1,p1), dot(p2,p2), dot(p3,p3)); p0 *= norm.x; p1 *= norm.y; p2 *= norm.z; p3 *= norm.w; vec4 m = max(0.6 - vec4(dot(x0,x0), dot(x1,x1), dot(x2,x2), dot(x3,x3)), 0.0); m = m * m; return 42.0 * dot(m * m, vec4(dot(p0,x0), dot(p1,x1), dot(p2,x2), dot(p3,x3))); }`;
+
+    const buildingMaterial = new THREE.ShaderMaterial({
+        uniforms: THREE.UniformsUtils.clone(pulseUniforms),
+        vertexShader: `
+            attribute vec3 instanceColor; attribute float instanceDistance;
+            uniform float uTime; uniform vec3 uPulsePositions[3]; uniform float uPulseTimes[3]; uniform float uPulseSpeed;
+            varying vec3 vColor; varying vec3 vPosition; varying vec3 vNormal; varying float vPulseIntensity;
+            float getPulseIntensity(vec3 worldPos, vec3 pulsePos, float pulseTime) {
+                if (pulseTime < 0.0) return 0.0; float timeSinceClick = uTime - pulseTime; if (timeSinceClick < 0.0 || timeSinceClick > 4.0) return 0.0;
+                float pulseRadius = timeSinceClick * uPulseSpeed; float waveProximity = abs(distance(worldPos, pulsePos) - pulseRadius);
+                return smoothstep(3.0, 0.0, waveProximity) * smoothstep(4.0, 0.0, timeSinceClick);
+            }
+            void main() {
+                vColor = instanceColor; vec4 localPosition = instanceMatrix * vec4(position, 1.0); vec4 worldPos = modelMatrix * localPosition;
+                worldPos.y += sin(uTime + instanceDistance * 0.5) * 0.2; vPosition = worldPos.xyz;
+                mat3 m = mat3(instanceMatrix); vNormal = normalize(m * normal);
+                float totalPulse = 0.0; for (int i = 0; i < 3; i++) totalPulse += getPulseIntensity(worldPos.xyz, uPulsePositions[i], uPulseTimes[i]);
+                vPulseIntensity = min(totalPulse, 1.0); gl_Position = projectionMatrix * viewMatrix * worldPos;
+            }
+        `,
+        fragmentShader: `
+            uniform float uTime; uniform vec3 uPulseColors[3];
+            varying vec3 vColor; varying vec3 vPosition; varying vec3 vNormal; varying float vPulseIntensity;
+            void main() {
+                vec3 normal = normalize(vNormal); vec3 viewDir = normalize(cameraPosition - vPosition);
+                float light1 = max(dot(normal, normalize(vec3(1.0, 2.0, 1.0))), 0.0);
+                float light2 = max(dot(normal, normalize(vec3(-1.0, -0.5, -1.0))), 0.0) * 0.3;
+                float rim = smoothstep(0.5, 1.0, 1.0 - max(dot(viewDir, normal), 0.0));
+                vec3 baseColor = vColor * (0.4 + light1 * 0.6 + light2); vec3 finalColor = baseColor + (vColor * rim * 1.5);
+                if (vPulseIntensity > 0.0) finalColor = mix(finalColor, mix(vec3(1.0), uPulseColors[0], 0.3) * 2.0, vPulseIntensity);
+                gl_FragColor = vec4(finalColor, smoothstep(120.0, 20.0, length(vPosition - cameraPosition)));
+            }
+        `,
+        transparent: true, depthWrite: true, blending: THREE.NormalBlending
+    });
+
+    const connectionShader = {
+        vertexShader: `${noiseFunctions}
+        attribute vec3 startPoint; attribute vec3 endPoint; attribute float connectionStrength; attribute float pathIndex; attribute vec3 connectionColor;
+        uniform float uTime; uniform vec3 uPulsePositions[3]; uniform float uPulseTimes[3]; uniform float uPulseSpeed;
+        varying vec3 vColor; varying float vConnectionStrength; varying float vPulseIntensity; varying float vPathPosition; varying float vDistanceFromCamera;
+        float getPulseIntensity(vec3 worldPos, vec3 pulsePos, float pulseTime) {
+            if (pulseTime < 0.0) return 0.0; float timeSinceClick = uTime - pulseTime; if (timeSinceClick < 0.0 || timeSinceClick > 4.0) return 0.0;
+            return smoothstep(3.0, 0.0, abs(distance(worldPos, pulsePos) - (timeSinceClick * uPulseSpeed))) * smoothstep(4.0, 0.0, timeSinceClick);
+        }
+        void main() {
+            float t = position.x; vPathPosition = t; vec3 midPoint = mix(startPoint, endPoint, 0.5);
+            vec3 perpendicular = normalize(cross(normalize(endPoint - startPoint), vec3(0.0, 1.0, 0.0)));
+            if (length(perpendicular) < 0.1) perpendicular = vec3(1.0, 0.0, 0.0);
+            midPoint += perpendicular * (sin(t * 3.14159) * 0.15); vec3 finalPos = mix(mix(startPoint, midPoint, t), mix(midPoint, endPoint, t), t);
+            finalPos += perpendicular * (snoise(vec3(pathIndex * 0.08, t * 0.6, uTime * 0.15)) * 0.12);
+            vec3 worldPos = (modelMatrix * vec4(finalPos, 1.0)).xyz;
+            float totalPulse = 0.0; for (int i = 0; i < 3; i++) totalPulse += getPulseIntensity(worldPos, uPulsePositions[i], uPulseTimes[i]);
+            vPulseIntensity = min(totalPulse, 1.0); vColor = connectionColor; vConnectionStrength = connectionStrength;
+            vDistanceFromCamera = length(worldPos - cameraPosition); gl_Position = projectionMatrix * modelViewMatrix * vec4(finalPos, 1.0);
+        }`,
+        fragmentShader: `
+        uniform float uTime; uniform vec3 uPulseColors[3];
+        varying vec3 vColor; varying float vConnectionStrength; varying float vPulseIntensity; varying float vPathPosition; varying float vDistanceFromCamera;
+        void main() {
+            float flow = (sin(vPathPosition * 25.0 - uTime * 4.0) * 0.5 + 0.5 + sin(vPathPosition * 15.0 - uTime * 2.5 + 1.57) * 0.5 + 0.5) / 1.5;
+            vec3 baseColor = vColor * (0.8 + 0.2 * sin(uTime * 0.6 + vPathPosition * 12.0)); float flowInt = 0.4 * flow * vConnectionStrength; vec3 finalColor = baseColor;
+            if (vPulseIntensity > 0.0) { finalColor = mix(baseColor, mix(vec3(1.0), uPulseColors[0], 0.3) * 1.2, vPulseIntensity * 0.7); flowInt += vPulseIntensity * 0.8; }
+            finalColor *= (0.7 + flowInt + vConnectionStrength * 0.5);
+            float alpha = mix(0.7 * vConnectionStrength + flow * 0.3, min(1.0, (0.7 * vConnectionStrength + flow * 0.3) * 2.5), vPulseIntensity);
+            gl_FragColor = vec4(finalColor, alpha * smoothstep(100.0, 15.0, vDistanceFromCamera));
+        }`
+    };
+
+    class Node {
+        constructor(position, level = 0, type = 0) {
+            this.position = position; this.connections = []; this.level = level;
+            if(level === 0) { this.monumentType = 0; this.size = THREE.MathUtils.randFloat(1.8, 2.5); }
+            else if(level === 1) { this.monumentType = 1; this.size = THREE.MathUtils.randFloat(1.2, 1.8); }
+            else if(level === 2) { this.monumentType = 2; this.size = THREE.MathUtils.randFloat(0.8, 1.4); }
+            else { this.monumentType = 3; this.size = THREE.MathUtils.randFloat(0.5, 1.0); }
+            this.distanceFromRoot = 0;
+        }
+        addConnection(node, strength = 1.0) {
+            if (!this.connections.some(conn => conn.node === node)) {
+                this.connections.push({ node, strength }); node.connections.push({ node: this, strength });
+            }
+        }
+    }
+
+    function generateNeuralNetwork(formationIndex, densityFactor = 1.0) {
+        let nodes = []; let rootNode;
+        function generateCrystallineSphere() {
+            rootNode = new Node(new THREE.Vector3(0, 0, 0), 0); nodes.push(rootNode);
+            for (let layer = 1; layer <= 5; layer++) {
+                const radius = layer * 4; const numPoints = Math.floor(layer * 12 * densityFactor);
+                for (let i = 0; i < numPoints; i++) {
+                    const phi = Math.acos(1 - 2 * (i + 0.5) / numPoints); const theta = 2 * Math.PI * i / ((1 + Math.sqrt(5)) / 2);
+                    const pos = new THREE.Vector3(radius * Math.sin(phi) * Math.cos(theta), radius * Math.sin(phi) * Math.sin(theta), radius * Math.cos(phi));
+                    const node = new Node(pos, layer); node.distanceFromRoot = radius; nodes.push(node);
+                    if (layer > 1) {
+                        const prevLayerNodes = nodes.filter(n => n.level === layer - 1 && n !== rootNode).sort((a, b) => pos.distanceTo(a.position) - pos.distanceTo(b.position));
+                        for (let j = 0; j < Math.min(3, prevLayerNodes.length); j++) node.addConnection(prevLayerNodes[j], Math.max(0.3, 1.0 - (pos.distanceTo(prevLayerNodes[j].position) / (radius * 2))));
+                    } else rootNode.addConnection(node, 0.9);
+                }
+            }
+        }
+        function generateHelixLattice() {
+            rootNode = new Node(new THREE.Vector3(0, 0, 0), 0); nodes.push(rootNode);
+            const numHelices = 4; const height = 30; const maxRadius = 12; const nodesPerHelix = Math.floor(50 * densityFactor);
+            for (let h = 0; h < numHelices; h++) {
+                const helixPhase = (h / numHelices) * Math.PI * 2; let prevNode = null;
+                for (let i = 0; i < nodesPerHelix; i++) {
+                    const t = i / (nodesPerHelix - 1); const y = (t - 0.5) * height; const radius = maxRadius * (Math.sin(t * Math.PI) * 0.7 + 0.3);
+                    const angle = helixPhase + t * Math.PI * 6; const pos = new THREE.Vector3(radius * Math.cos(angle), y, radius * Math.sin(angle));
+                    const node = new Node(pos, Math.ceil(t * 5)); node.distanceFromRoot = Math.sqrt(radius * radius + y * y); nodes.push(node);
+                    if (prevNode) prevNode.addConnection(node, 0.85); else rootNode.addConnection(node, 1.0);
+                    prevNode = node;
+                }
+            }
+        }
+        function generateFractalWeb() {
+            rootNode = new Node(new THREE.Vector3(0, 0, 0), 0); nodes.push(rootNode);
+            function createBranch(startNode, direction, depth, strength, scale) {
+                if (depth > 4) return;
+                const endPos = new THREE.Vector3().copy(startNode.position).add(direction.clone().multiplyScalar(5 * scale));
+                const newNode = new Node(endPos, depth); newNode.distanceFromRoot = rootNode.position.distanceTo(endPos);
+                nodes.push(newNode); startNode.addConnection(newNode, strength);
+                if (depth < 4) {
+                    for (let i = 0; i < 3; i++) {
+                        const angle = (i / 3) * Math.PI * 2; const p1 = new THREE.Vector3(-direction.y, direction.x, 0).normalize();
+                        const p2 = direction.clone().cross(p1).normalize();
+                        createBranch(newNode, new THREE.Vector3().copy(direction).add(p1.multiplyScalar(Math.cos(angle)*0.7)).add(p2.multiplyScalar(Math.sin(angle)*0.7)).normalize(), depth + 1, strength * 0.7, scale * 0.75);
+                    }
+                }
+            }
+            for (let i = 0; i < 6; i++) {
+                const phi = Math.acos(1 - 2 * (i + 0.5) / 6); const theta = Math.PI * (1 + Math.sqrt(5)) * i;
+                createBranch(rootNode, new THREE.Vector3(Math.sin(phi) * Math.cos(theta), Math.sin(phi) * Math.sin(theta), Math.cos(phi)).normalize(), 1, 0.9, 1.0);
+            }
+        }
+        
+        switch (formationIndex % 3) { case 0: generateCrystallineSphere(); break; case 1: generateHelixLattice(); break; case 2: generateFractalWeb(); break; }
+        
+        if (densityFactor < 1.0) {
+            const targetCount = Math.ceil(nodes.length * Math.max(0.3, densityFactor));
+            const toKeep = new Set([rootNode]);
+            const sorted = nodes.filter(n => n !== rootNode).sort((a, b) => (b.connections.length / (b.distanceFromRoot + 1)) - (a.connections.length / (a.distanceFromRoot + 1)));
+            for (let i = 0; i < Math.min(targetCount - 1, sorted.length); i++) toKeep.add(sorted[i]);
+            nodes = nodes.filter(n => toKeep.has(n));
+            nodes.forEach(node => node.connections = node.connections.filter(conn => toKeep.has(conn.node)));
+        }
+        return { nodes, rootNode };
+    }
+
+    let neuralNetwork = null; let buildingMeshes = []; let connectionsMesh = null;
+
+    function createNetworkVisualization(formationIndex, densityFactor = 1.0) {
+        buildingMeshes.forEach(mesh => scene.remove(mesh)); buildingMeshes = [];
+        if (connectionsMesh) { scene.remove(connectionsMesh); connectionsMesh.geometry.dispose(); connectionsMesh.material.dispose(); }
+        
+        neuralNetwork = generateNeuralNetwork(formationIndex, densityFactor);
+        if (!neuralNetwork || neuralNetwork.nodes.length === 0) return;
+        
+        const palette = colorPalettes[config.activePaletteIndex]; const dummy = new THREE.Object3D();
+
+        for (let i = 0; i < monumentGeometries.length; i++) {
+            const typeNodes = neuralNetwork.nodes.filter(n => n.monumentType === i);
+            if (typeNodes.length === 0) continue;
+            const mesh = new THREE.InstancedMesh(monumentGeometries[i], buildingMaterial.clone(), typeNodes.length);
+            const colors = new Float32Array(typeNodes.length * 3); const distances = new Float32Array(typeNodes.length);
+
+            typeNodes.forEach((node, idx) => {
+                dummy.position.copy(node.position); dummy.rotation.set(0, Math.random() * Math.PI * 2, 0); dummy.scale.setScalar(node.size);
+                dummy.updateMatrix(); mesh.setMatrixAt(idx, dummy.matrix);
+                const colorIndex = Math.min(node.level, palette.length - 1); const baseColor = palette[colorIndex % palette.length].clone();
+                baseColor.offsetHSL(THREE.MathUtils.randFloatSpread(0.03), THREE.MathUtils.randFloatSpread(0.08), THREE.MathUtils.randFloatSpread(0.08));
+                colors[idx*3] = baseColor.r; colors[idx*3+1] = baseColor.g; colors[idx*3+2] = baseColor.b; distances[idx] = node.distanceFromRoot;
+            });
+            mesh.geometry.setAttribute('instanceColor', new THREE.InstancedBufferAttribute(colors, 3));
+            mesh.geometry.setAttribute('instanceDistance', new THREE.InstancedBufferAttribute(distances, 1));
+            mesh.userData.nodes = typeNodes; scene.add(mesh); buildingMeshes.push(mesh);
+        }
+        
+        const connectionsGeometry = new THREE.BufferGeometry();
+        const connectionColors = []; const connectionStrengths = []; const connectionPositions = [];
+        const startPoints = []; const endPoints = []; const pathIndices = [];
+        const processedConnections = new Set(); let pathIndex = 0;
+        
+        neuralNetwork.nodes.forEach((node, nodeIndex) => {
+            node.connections.forEach(connection => {
+                const connectedNode = connection.node; const connectedIndex = neuralNetwork.nodes.indexOf(connectedNode);
+                if (connectedIndex === -1) return;
+                const key = [Math.min(nodeIndex, connectedIndex), Math.max(nodeIndex, connectedIndex)].join('-');
+                if (!processedConnections.has(key)) {
+                    processedConnections.add(key);
+                    for (let i = 0; i < 20; i++) {
+                        connectionPositions.push(i / 19, 0, 0);
+                        startPoints.push(node.position.x, node.position.y, node.position.z); endPoints.push(connectedNode.position.x, connectedNode.position.y, connectedNode.position.z);
+                        pathIndices.push(pathIndex); connectionStrengths.push(connection.strength);
+                        const baseColor = palette[Math.min(Math.floor((node.level + connectedNode.level) / 2), palette.length - 1) % palette.length].clone();
+                        baseColor.offsetHSL(THREE.MathUtils.randFloatSpread(0.03), THREE.MathUtils.randFloatSpread(0.08), THREE.MathUtils.randFloatSpread(0.08));
+                        connectionColors.push(baseColor.r, baseColor.g, baseColor.b);
+                    }
+                    pathIndex++;
+                }
+            });
+        });
+        
+        connectionsGeometry.setAttribute('position', new THREE.Float32BufferAttribute(connectionPositions, 3));
+        connectionsGeometry.setAttribute('startPoint', new THREE.Float32BufferAttribute(startPoints, 3));
+        connectionsGeometry.setAttribute('endPoint', new THREE.Float32BufferAttribute(endPoints, 3));
+        connectionsGeometry.setAttribute('connectionStrength', new THREE.Float32BufferAttribute(connectionStrengths, 1));
+        connectionsGeometry.setAttribute('connectionColor', new THREE.Float32BufferAttribute(connectionColors, 3));
+        connectionsGeometry.setAttribute('pathIndex', new THREE.Float32BufferAttribute(pathIndices, 1));
+        
+        const connectionsMat = new THREE.ShaderMaterial({ uniforms: THREE.UniformsUtils.clone(pulseUniforms), vertexShader: connectionShader.vertexShader, fragmentShader: connectionShader.fragmentShader, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+        connectionsMesh = new THREE.LineSegments(connectionsGeometry, connectionsMat); scene.add(connectionsMesh);
+        
+        palette.forEach((color, i) => { if (i < 3) { buildingMeshes.forEach(m => m.material.uniforms.uPulseColors.value[i].copy(color)); connectionsMesh.material.uniforms.uPulseColors.value[i].copy(color); } });
+    }
+    
+    function updateTheme(paletteIndex) { config.activePaletteIndex = paletteIndex; createNetworkVisualization(config.currentFormation, config.densityFactor); }
+
+    const raycaster = new THREE.Raycaster(); const pointer = new THREE.Vector2(); const interactionPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0); const interactionPoint = new THREE.Vector3(); let lastPulseIndex = 0;
+    
+    // --- MODAL LOGIC ---
+    const modalBackdrop = document.getElementById('modal-backdrop');
+    const modalImg = document.getElementById('modal-img');
+    const modalTitle = document.getElementById('modal-title');
+    const modalDesc = document.getElementById('modal-desc');
+    let isModalOpen = false;
+
+    function openModal(monumentType) {
+        if(isModalOpen) return;
+        const data = monumentData[monumentType];
+        if(!data) return;
+        
+        modalTitle.textContent = data.title;
+        modalDesc.textContent = data.desc;
+        modalImg.src = data.img;
+        
+        modalBackdrop.classList.add('active');
+        isModalOpen = true;
+        controls.autoRotate = false;
+        document.body.style.overflow = 'hidden'; // Lock background scrolling
+    }
+
+    function closeModal() {
+        modalBackdrop.classList.remove('active');
+        isModalOpen = false;
+        document.body.style.overflow = ''; // Restore scrolling
+        if(!config.paused) controls.autoRotate = true;
+    }
+
+    document.getElementById('close-modal').addEventListener('click', closeModal);
+    modalBackdrop.addEventListener('click', (e) => {
+        if(e.target === modalBackdrop) closeModal();
+    });
+
+    // BUG FIX: Accurate click coordinates based on the Canvas Bounding Rect
+    function handleCanvasClick(clientX, clientY) {
+        if(isModalOpen) return;
+
+        const rect = renderer.domElement.getBoundingClientRect();
+        
+        // Convert screen clicks directly relative to where the canvas actually is
+        pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+        pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+        raycaster.setFromCamera(pointer, camera);
+
+        const intersects = raycaster.intersectObjects(buildingMeshes);
+        if (intersects.length > 0) {
+            const hit = intersects[0];
+            const nodeInfo = hit.object.userData.nodes[hit.instanceId];
+            if(nodeInfo) {
+                openModal(nodeInfo.monumentType);
+                return;
+            }
+        }
+
+        interactionPlane.normal.copy(camera.position).normalize(); 
+        interactionPlane.constant = -interactionPlane.normal.dot(camera.position) + camera.position.length() * 0.5;
+        if (raycaster.ray.intersectPlane(interactionPlane, interactionPoint)) {
+            const time = clock.getElapsedTime();
+            if (buildingMeshes.length > 0 && connectionsMesh) {
+                lastPulseIndex = (lastPulseIndex + 1) % 3;
+                const palette = colorPalettes[config.activePaletteIndex];
+                const randomColor = palette[Math.floor(Math.random() * palette.length)];
+                
+                buildingMeshes.forEach(mesh => {
+                    mesh.material.uniforms.uPulsePositions.value[lastPulseIndex].copy(interactionPoint);
+                    mesh.material.uniforms.uPulseTimes.value[lastPulseIndex] = time;
+                    mesh.material.uniforms.uPulseColors.value[lastPulseIndex].copy(randomColor);
+                });
+                
+                connectionsMesh.material.uniforms.uPulsePositions.value[lastPulseIndex].copy(interactionPoint);
+                connectionsMesh.material.uniforms.uPulseTimes.value[lastPulseIndex] = time;
+                connectionsMesh.material.uniforms.uPulseColors.value[lastPulseIndex].copy(randomColor);
+            }
+        }
+    }
+    
+    renderer.domElement.addEventListener('click', (e) => { 
+        if (!e.target.closest('.glass-panel, #control-buttons') && !config.paused) handleCanvasClick(e.clientX, e.clientY); 
+    });
+    
+    renderer.domElement.addEventListener('touchstart', (e) => {
+        if (e.target.closest('.glass-panel, #control-buttons')) return;
+        // e.preventDefault(); REMOVED so scrolling on mobile works!
+        if (e.touches.length > 0 && !config.paused) handleCanvasClick(e.touches[0].clientX, e.touches[0].clientY);
+    }, { passive: true });
+    
+    const themeButtons = document.querySelectorAll('.theme-button');
+    themeButtons.forEach(btn => btn.addEventListener('click', (e) => {
+        e.stopPropagation(); updateTheme(parseInt(btn.dataset.theme, 10));
+        themeButtons.forEach(b => b.classList.remove('active')); btn.classList.add('active');
+    }));
+    
+    const densitySlider = document.getElementById('density-slider'); const densityValue = document.getElementById('density-value'); let densityTimeout;
+    densitySlider.addEventListener('input', (e) => {
+        e.stopPropagation(); config.densityFactor = parseInt(densitySlider.value, 10) / 100;
+        densityValue.textContent = `${densitySlider.value}%`;
+        clearTimeout(densityTimeout); densityTimeout = setTimeout(() => createNetworkVisualization(config.currentFormation, config.densityFactor), 400);
+    });
+    
+    document.getElementById('change-formation-btn').addEventListener('click', (e) => {
+        e.stopPropagation(); config.currentFormation = (config.currentFormation + 1) % config.numFormations;
+        createNetworkVisualization(config.currentFormation, config.densityFactor);
+        controls.autoRotate = false; setTimeout(() => { if(!isModalOpen) controls.autoRotate = true; }, 2500);
+    });
+    document.getElementById('pause-play-btn').addEventListener('click', (e) => {
+        e.stopPropagation(); config.paused = !config.paused;
+        e.currentTarget.querySelector('span').textContent = config.paused ? 'Play' : 'Freeze';
+        if(!isModalOpen) controls.autoRotate = !config.paused;
+    });
+    document.getElementById('reset-camera-btn').addEventListener('click', (e) => {
+        e.stopPropagation(); controls.reset(); controls.autoRotate = false; setTimeout(() => { if(!isModalOpen) controls.autoRotate = true; }, 2000);
+    });
+    
+    const clock = new THREE.Clock();
+    function animate() {
+        requestAnimationFrame(animate);
+        const t = clock.getElapsedTime();
+        if (!config.paused) {
+            buildingMeshes.forEach(mesh => { mesh.material.uniforms.uTime.value = t; mesh.rotation.y = Math.sin(t * 0.04) * 0.05; });
+            if (connectionsMesh) { connectionsMesh.material.uniforms.uTime.value = t; connectionsMesh.rotation.y = Math.sin(t * 0.04) * 0.05; }
+        }
+        starField.rotation.y += 0.0002; starField.material.uniforms.uTime.value = t;
+        controls.update(); composer.render();
+    }
+    
+    function init() {
+        createNetworkVisualization(config.currentFormation, config.densityFactor);
+        document.querySelectorAll('.theme-button').forEach(b => b.classList.remove('active'));
+        document.querySelector(`.theme-button[data-theme="${config.activePaletteIndex}"]`).classList.add('active');
+        animate();
+    }
+    window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight); composer.setSize(window.innerWidth, window.innerHeight);
+        bloomPass.resolution.set(window.innerWidth, window.innerHeight);
+    });
+    init();
+</script>
